@@ -5,7 +5,7 @@ import { getBracketStructure } from '../utils/bracket';
 import { scoreBracket } from '../utils/scoring';
 
 export default function HomePage() {
-  const { brackets, results, createBracket, deleteBracket } = useApp();
+  const { brackets, results, createBracket, deleteBracket, duplicateBracket } = useApp();
   const [newName, setNewName] = useState('');
   const [showCreate, setShowCreate] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -137,6 +137,15 @@ export default function HomePage() {
                       className="text-sm bg-navy-700 text-slate-300 px-4 py-2 rounded-lg hover:bg-navy-600 transition-colors"
                     >
                       Edit
+                    </button>
+                    <button
+                      onClick={() => {
+                        const dup = duplicateBracket(bracket.id);
+                        if (dup) navigate(`/bracket/${dup.id}`);
+                      }}
+                      className="text-sm bg-navy-700 text-slate-300 px-4 py-2 rounded-lg hover:bg-navy-600 transition-colors"
+                    >
+                      Duplicate
                     </button>
                     <button
                       onClick={() => handleDelete(bracket.id)}

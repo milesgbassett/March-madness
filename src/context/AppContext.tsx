@@ -9,6 +9,7 @@ interface AppContextType {
   createBracket: (name: string) => UserBracket;
   deleteBracket: (id: string) => void;
   renameBracket: (id: string, name: string) => void;
+  duplicateBracket: (id: string) => UserBracket | null;
   makePick: (bracketId: string, gameId: number, teamId: number) => void;
   setResult: (gameId: number, teamId: number) => void;
   clearResult: (gameId: number) => void;
@@ -42,6 +43,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const renameBracket = useCallback((id: string, name: string) => {
     setBrackets(prev => prev.map(b => b.id === id ? { ...b, name } : b));
   }, []);
+
+  const duplicateBracket = useCallback((id: string): UserBracket | null => {
+    const source = brackets.find(b => b.id === id);
+    if (!source) return null;
+    const newBracket: UserBracket = {
+      id: crypto.randomUUID(),
+      name: `${source.name} (copy)`,
+      createdAt: new Date().toISOString(),
+      picks: { ...source.picks },
+    };
+    setBrackets(prev => [...prev, newBracket]);
+    return newBracket;
+  }, [brackets]);
 
   const makePick = useCallback((bracketId: string, gameId: number, teamId: number) => {
     const games = getBracketStructure();
@@ -80,7 +94,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return (
     <AppContext.Provider value={{
       brackets, results,
-      createBracket, deleteBracket, renameBracket,
+      createBracket, deleteBracket, renameBracket, duplicateBracket,
       makePick, setResult, clearResult, getBracket,
     }}>
       {children}
@@ -88,6 +102,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useApp(): AppContextType {
   const ctx = useContext(AppContext);
   if (!ctx) throw new Error('useApp must be used within AppProvider');
