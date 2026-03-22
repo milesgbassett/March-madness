@@ -7,7 +7,7 @@ import { scoreBracket } from '../utils/scoring';
 
 export default function BracketPage() {
   const { id } = useParams<{ id: string }>();
-  const { getBracket, makePick, renameBracket, results } = useApp();
+  const { getBracket, makePick, renameBracket, results, duplicateBracket } = useApp();
   const navigate = useNavigate();
   const bracket = getBracket(id!);
   const [editing, setEditing] = useState(false);
@@ -81,6 +81,15 @@ export default function BracketPage() {
           <span className="text-slate-400">
             Correct: <span className="text-green-400 font-semibold">{score.correctPicks}/{score.totalDecided}</span>
           </span>
+          <button
+            onClick={() => {
+              const dup = duplicateBracket(bracket.id);
+              if (dup) navigate(`/bracket/${dup.id}`);
+            }}
+            className="bg-navy-700 text-slate-300 px-3 py-1.5 rounded-lg hover:bg-navy-600 transition-colors"
+          >
+            Duplicate
+          </button>
         </div>
       </div>
 

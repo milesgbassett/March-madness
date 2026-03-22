@@ -7,6 +7,7 @@ interface AppContextType {
   brackets: UserBracket[];
   results: ActualResults;
   createBracket: (name: string) => UserBracket;
+  duplicateBracket: (id: string) => UserBracket | null;
   deleteBracket: (id: string) => void;
   renameBracket: (id: string, name: string) => void;
   makePick: (bracketId: string, gameId: number, teamId: number) => void;
@@ -34,6 +35,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setBrackets(prev => [...prev, newBracket]);
     return newBracket;
   }, []);
+
+  const duplicateBracket = useCallback((id: string): UserBracket | null => {
+    const source = brackets.find(b => b.id === id);
+    if (!source) return null;
+    const newBracket: UserBracket = {
+      id: crypto.randomUUID(),
+      name: `${source.name} (copy)`,
+      createdAt: new Date().toISOString(),
+      picks: { ...source.picks },
+    };
+    setBrackets(prev => [...prev, newBracket]);
+    return newBracket;
+  }, [brackets]);
 
   const deleteBracket = useCallback((id: string) => {
     setBrackets(prev => prev.filter(b => b.id !== id));
@@ -80,7 +94,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return (
     <AppContext.Provider value={{
       brackets, results,
-      createBracket, deleteBracket, renameBracket,
+      createBracket, duplicateBracket, deleteBracket, renameBracket,
       makePick, setResult, clearResult, getBracket,
     }}>
       {children}
